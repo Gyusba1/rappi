@@ -1,6 +1,6 @@
 
 import streamlit as st
-from utils.data_loader import load_data
+from utils.data_loadre import load_data
 from dashboard.dashboard import render_dashboard
 from chatbot.chatbot import render_chatbot
 
@@ -32,7 +32,7 @@ with st.sidebar:
 data = load_data(uploaded_files)
 
 if data.empty:
-    st.warning("Carga uno o varios archivos CSV para comenzar.")
+    st.warning("Carga archivo CSV")
     st.info(
         "El formato principal esperado contiene Plot name, "
         "metric (sf_metric), Value Prefix, Value Suffix y columnas de tiempo."
