@@ -1,7 +1,9 @@
+
 import pandas as pd
+from pathlib import Path
 
 
-def load_data(uploaded_files):
+def load_data():
     columns = [
         "plot_name",
         "metric",
@@ -12,14 +14,23 @@ def load_data(uploaded_files):
         "archivo"
     ]
 
-    if not uploaded_files:
+    # Buscar todos los archivos CSV dentro de data
+    data_folder = Path(__file__).resolve().parent.parent / "data"
+    csv_files = list(data_folder.glob("*.csv"))
+
+    if not csv_files:
         return pd.DataFrame(columns=columns)
 
     all_data = []
 
-    for file in uploaded_files:
+    for file in csv_files:
         try:
             df = pd.read_csv(file)
+            if file == csv_files[0]:
+                print("ARCHIVO:", file.name)
+                print("COLUMNAS:", df.columns.tolist())
+                print("PRIMERAS FILAS:")
+                print(df.head(2).to_string())
 
             metadata_columns = [
                 "Plot name",
@@ -34,6 +45,7 @@ def load_data(uploaded_files):
             ]
 
             if not all(col in df.columns for col in required_columns):
+                print(f"Formato no compatible: {file.name}")
                 continue
 
             time_columns = [
@@ -61,10 +73,27 @@ def load_data(uploaded_files):
                 "Value Suffix": "value_suffix"
             })
 
+            df["timestamp"] = (
+                df["timestamp"]
+                .astype(str)
+                .str.strip()
+                .str.replace(
+                    r" \(hora estándar de Colombia\)$",
+                    "",
+                    regex=True
+                )
+            )
+
             df["timestamp"] = pd.to_datetime(
                 df["timestamp"],
-                errors="coerce"
+                format="%a %b %d %Y %H:%M:%S GMT%z",
+                errors="coerce",
+                utc=True
             )
+
+            print("Archivo:", file.name)
+            print("Fechas válidas:", df["timestamp"].notna().sum())
+            print("Valores válidos:", pd.to_numeric(df["value"], errors="coerce").notna().sum())
 
             df["value"] = pd.to_numeric(
                 df["value"],

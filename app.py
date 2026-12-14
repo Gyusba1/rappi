@@ -12,31 +12,18 @@ st.set_page_config(
 st.title("Disponibilidad de tiendas")
 st.caption("Análisis de métricas históricas de disponibilidad")
 
-with st.sidebar:
-    st.header("Datos")
-    uploaded_files = st.file_uploader(
-        "Carga tus archivos CSV",
-        type=["csv"],
-        accept_multiple_files=True
-    )
+api_key = st.secrets.get("OPENAI_API_KEY", "")
 
-    st.divider()
+data = load_data()
 
-    st.header("Chatbot")
-    api_key = st.text_input(
-        "Clave API de OpenAI",
-        type="password",
-        help="No subir a git"
-    )
+from pathlib import Path
 
-data = load_data(uploaded_files)
+st.write("Carpeta del proyecto:", Path.cwd())
+st.write("Archivos encontrados:", list(Path("data").glob("*.csv")))
+st.write("Registros procesados:", len(data))
 
 if data.empty:
-    st.warning("Carga archivo CSV")
-    st.info(
-        "El formato principal esperado contiene Plot name, "
-        "metric (sf_metric), Value Prefix, Value Suffix y columnas de tiempo."
-    )
+    st.warning("No se encontraron datos para mostrar.")
     st.stop()
 
 tab_dashboard, tab_chatbot = st.tabs(["Dashboard", "Chatbot"])
